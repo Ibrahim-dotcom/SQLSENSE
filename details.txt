@@ -1,0 +1,260 @@
+UNIVERSITY OF LAGOS
+DEPARTMENT OF COMPUTER SCIENCE
+
+
+
+
+SQLSense: An Intelligent System for Converting Natural Language to SQL Queries Using Large Language Models and Semantic Retrieval
+A Project Report
+Submitted in Partial Fulfilment of the Requirements for the Award of the Degree of Bachelor of Science (B.Sc.) in Computer Science
+
+By
+IBRAHIM OLAWALE
+
+April 2026
+
+
+ABSTRACT
+Relational Databases are one of the most common ways of storing and managing data in organizations, but to interact with them you need knowledge of Structured Query Language (SQL). This creates problems for non technical users that do not know how to write correct SQL queries. Recent developments in Large Language models and natural language processing have created new opportunities for building systems that can translate natural human language to executable SQL queries. Many existing natural language to SQL systems still struggles with some problems like poor understanding of database schema, invalid queries, non compatible SQL dialects and also dependence on proprietary cloud based tools.
+This project creates a system that helps user query relational databases using plain English. The system extract database schema information and represents it as embeddings, and then uses FAISS based semantic retrieval to identify the top most relevant tables and columns for a given query. The retrieved relevant schema and the database details like the type of SQL used is then passed as context to a large language model this is then used to generate the query, after this the generated query is then validated, normalized and translated to the target database dialect. The validated query is finally executed using a backend service and the result is passed to the user using a simple interface. 
+The system is implemented using Python, Django, React, SQLAlchemy, FAISS, and SQLGlot, it supports multiple relational databases eg MySQL, PostgreSQL and Oracle. The project creates a practical, schema aware and database independent approach to querying databases using natural language, its goal is to improve accuracy, reduce errors in SQL making database easier to access by non-technical users.
+
+
+
+
+
+TABLE OF CONTENTS
+ABSTRACT	1
+TABLE OF CONTENTS	2
+LIST OF TABLES	3
+Chapter One: Introduction	4
+1.1 Background to the Study	5
+1.2 Statement of the Problem	6
+1.3 Aim and Objectives of the Study	6
+1.4 Scope of the Study	7
+1.5 Methodology	7
+1.6 Significance of the Study	7
+1.7 Project Outline	8
+Chapter Two: Literature Review	8
+2.1 Introduction	9
+2.2 Foundations of Artificial Intelligence	9
+2.2.1 Artificial Intelligence as a Discipline	9
+2.2.2 Machine Learning	9
+2.2.3 Deep Learning and Representation Learning	10
+2.2.4 Convolutional Neural Networks and Sequential Models	10
+2.2.5 Transformer Architecture	11
+2.2.6 Natural Language Processing	11
+2.2.7 Large Language Models	11
+2.3 Relational Databases, SQL, and Natural Language Interfaces	12
+2.3.1 Relational Model and SQL	12
+2.3.2 Early Natural Language Interfaces to Databases	12
+2.4 Evolution of NL2SQL Research	12
+2.4.1 Early Neural and Single-Table Systems	12
+2.4.2 Cross-Domain Text-to-SQL and the Spider Benchmark	13
+2.4.3 Constrained Decoding and Reliability	13
+2.4.4 Comparative Review of Major NL2SQL Systems	14
+2.5 Embeddings, Semantic Retrieval, and Vector Search	14
+2.5.1 Word, Sentence, and Contextual Embeddings	15
+2.5.2 Semantic Retrieval and FAISS	15
+2.6 Reliability, Validation, and SQL Dialect Portability	15
+2.7 Limitations of Existing Systems	15
+2.8 Research Gap and Justification	16
+2.9 Summary	16
+Chapter Three: Methodology	16
+3.1 Introduction	17
+3.2 Research Design	17
+3.3 Software Development Method	17
+3.4 System Architecture	18
+3.5 Tools and Technologies	18
+3.6 Data Sources and Experimental Materials	18
+3.7 Schema Extraction and Representation	19
+3.8 Embedding and Vector Indexing Procedure	19
+3.9 Natural Language to SQL Generation Workflow	20
+3.10 SQL Validation and Correction	20
+3.11 Dialect Normalization and Execution	20
+3.12 Evaluation Procedure	21
+3.13 Evaluation Metrics	21
+3.14 Reliability, Security, and Ethical Considerations	21
+3.15 Summary	22
+References	22
+LIST OF TABLES
+Table 2.1: Comparative Review of Major NL2SQL Systems
+Table 3.1: Evaluation Metrics for SQLSense
+Chapter One: Introduction
+1.1 Background to the Study
+The  growth of technology in banking, healthcare, education, commerce, and government sectors have made databases very important to them, the relational database model is still the most influential database model becaue of its strong mathematical foundation, very structured representation of data and wide application in real world systems (Codd, 1970). These relational database management systems are used to store data in tables that are connected by keys and other constraints; this makes it very efficient in storage, retrieval and analysis of data.
+Structured Query Language (SQL) is the major way of interacting with relational databases. SQL allows users to do operations like creation of tables, reading the data in the table, updating the data stord in the table, and performing some other analytical operations ike grouping, joining, filtering and aggregation. But in real life situations the effectiveness of SQL depends on the knowledge of the syntax rules of the database engine, database schemas, naming methods and  relationship among tables, it becomes harder to write accurate SQL as the database structure becomes larger and more complex especially for users that are not formally trained.
+This issue makes it harder to access the databases. Useful data already exists in many organizations but it is not easily accessible to people that make decisions in the organization eg Managers because they cannot write SQL themselves. Because of this the non technical users have to rely on the database adminsitrator or software engineers before you can access the data, this slows down decision making and may create some operational problems. This gap between data availability and data accessibility can be reduced using an interface that allows users to query the database with questions using natural language and get their result without relying on anybody.
+Natural language processing (NLP) is a major area of artificial intelligence, it provides a way of enabling computers to understand and generate human language, early NLP created in the past majorly used symbolic or rule based methods but More recent methods have moved towards machine learning and deep learning approaches (Russel & Norwig, 2010). In 2017 the Transformer architecture was introduced by Vaswani et al which greatly improve the modelling of long range dependencies in language and laid down the foundation for the first set of large language models such as BERT and GPT (Devlin, Chang, Lee, & Toutanova, 2019; Vaswani et al., 2017).
+These improvements have increased interest and research on natural language conversion to SQL. In these systems the users are going to submit questions in ordinary language and the system will generate an executable SQL query. Research has also changed from using single benchmarks like WikiSQL to cross domain benchmarks like Spider, these harder benchmarks require more generalization to unseen schemas and more complex SQL structures Zhong, Xiong, & Socher, 2017; Yu et al., 2018).
+Although there has been progress there is still a major problem, the problem is that modern models may just hallucinate and generate columns and tables that do not exist or even misunderstand the relationship in a schema, they also fail when the table contains multiple table joins or produce SQL that is correct in one dialect and wrong in another dialect for example  mssql and oracle dialects are not the same way. This may cause more problems in production because database independence and reliability mmatter a lot in real life. This project aims to solve theesee issues by combining language modelling and schema retrieval, validation and dialect normalization.
+1.2 Statement of the Problem
+Relational databases are used to store data in most organizations, it is very hard for users that does not understand SQL to access this data .previously existing system have been shown to be able to map natural language to SQL, but most of these approaches are still not schema aware and they hallucinate a lot, they also have limited support for complex queries, incompatible dialects and heavy dependence on proprietary cloud based solutions.  also, there is need for a very robust, accurate and practical system that allows users to be able to query the database in plain english and get back results.
+1.3 Aim and Objectives of the Study
+The aim of this project is to build a system that allows users to get accurate information from a relational database efficiently using natural language without knowing anything about SQL.
+• study previous literature and major approaches in NL2SQL research;
+• identify the limitations of current natural language to SQL systems for example schema awareness, support for multiple sql dialect, support and relaibility
+• create a retrieval aware architecture that joins together schema indexing with language modelling, validation and execution
+• execute schema extraction and semantic indexing for the database metadata
+• develop a multiple staged pipeline for query understanding, SQL generation, validation, and correction
+• evaluate the proposed system using validity, execution success, response time, and usability indicators;
+1.4 Scope of the Study
+The  project is focused on querying relational databases like MySQL, PostgreSQL, Oracle and SQLite using natural language, The system will support Destructive actions such as DROP, ALTER and DELETE only after additional permissions has been graned by the user in order to prevent loss of data, the system also does not support NoSQL or other unstructured data sources, it is also supposed to be less memory consuming and lightweight and can be run on CPU only although GPU is a big addition.  
+1.5 Methodology
+This project uses an an applied and experimental methodology. It is applied because it actually solves a practical database issue, and it is experimental because the proposed system is implemented and tested with sample database schemas and natural languages queries and result may vary slighly depending on schema.
+1.6 Significance of the Study
+This project is important in 3 main ways firstly; it helps to reduce dependence on technical people when users need information from relational databases. Secondly it will contribute to ongoing works in natural language to SQL by combining ideas from schema retrieval, large language models, and SQL validation within a single system and thirdly, it will speed up decision making among organization because anyone can access the data in the database.
+1.7 Project Outline
+This project is structured into five chapters. The first chapter presents the introduction, background of the study, problems the project is addressing, aim and objectives of the project, the scope of the project, the methodology adopted, and significance of the project. The second chapter gives a review of the relevant literatures on relational databases, natural language interfaces, benchmark datasets, neural and LLM-based text-to-SQL methods, schema retrieval, and research gaps and other work that is done on natural language to sql systems. The third chapter highlights the methodology and system design in detail. The fourth chapter contains system implementation, experiments, results, and discussion. The fifth concludes the project and provides suggestions for future work.
+Chapter Two: Literature Review
+2.1 Introduction
+This chapter basically reviews the foundation on which This Project is built on both theoretical and technical foundations. It starts from machine learning and then talks about deep learning, natural language processing and large language models, after that, it then talks about and focuses on text to SQL research, semantic retrieval, schema linking, and SQL validation. The goal is to describe what these areas mean and to show how they influence the decisions that were made in this project.
+This chapter follows a ground up approach; the foundational concepts are first introduced and after the discussion moves to existing systems, limitations and research gap that motivated the development of this system.
+
+2.2 Foundations of Artificial Intelligence
+2.2.1 Artificial Intelligence as a Discipline
+Artificial intelligence (AI) is mostly concerned with the building of systems that normally require human intelligence, such as reasoning, learning, perception, language understanding, and decision making (Russell & Norvig, 2010). Early AI research mostly used symbolic methods, these methods use rules, logic and handcrafted knowledge structure to represent intelligence. Symbolic AI is very important because it shows that intelligent behavior could be modeled by a computer, but it mostly struggles in noisy and very large real-world environments. 
+Later, the field expanded beyond symbolic reasoning and new methods of statistical learning and data-driven approaches were included. These changes are very important because many existing tasks that involve languages, images and human behavior have too many variations to be captured by rules-based systems, logic, and handcrafted structures to represent intelligence. In modern computing, the best way to describe AI is an umbrella field that includes machine learning, natural language processing, computer vision, knowledge representation, planning, and other related areas. 
+
+2.2.2 Machine Learning
+Machine learning (ML) is a major branch of AI in which systems improve their performance by learning patterns from data instead of just relying entirely on explicit rules (Mitchell, 1997). Under supervised learning, a model learns from labelled examples while in unsupervised learning, it discovers structure in unlabeled data; and in reinforcement learning, it learns by interacting with an environment through rewards and penalties. These categories are different, but they all reflect the same central idea which is basically just that useful behaviour can emerge from data-driven pattern learning.
+For a project like this, machine learning is very important because the relationship between a natural language question and an  SQL query is mostly too complex to be captured by rigid rules and templates alone, there can be variation in wording, typos, different schema naming, and also different user intentions, this makes the problem more suitable for a better learned representation instead of using static handmade rules. This is also the major reason why natural language to SQL fields moved from rule-based systems to neural and transformer-based system.
+2.2.3 Deep Learning and Representation Learning
+Deep learning is a subfield of machine learning that uses multi-layer neural networks to learn hierarchical representations from data (LeCun, Bengio, & Hinton, 2015). deep learning models can just learn intermediate representations automatically Instead of depending heavily on manual feature engineering. Goodfellow, Bengio, and Courville (Goodfellow, Bengio, and Courville, 2016) describe this as representation learning: the model discovers increasingly abstract features that become useful for downstream prediction tasks.
+The development of deep learning is very important to language and perception tasks. In older pipelines, the system mostly depends on crafted features that are designed by experts to succeed. Deep learning reduced that dependence and made it possible to train models from end to end. In practice, this has improved the performance a lot, especially in speech processing, machine translation, information retrieval, and other areas that are relevant to intelligent systems that are used by users.
+2.2.4 Convolutional Neural Networks and Sequential Models
+Convolutional neural networks (CNNs) became very influential in fields like computer visions mainly because they can learn spatial patterns like edges, textures and shapes directly from the inputted data (LeCun et al., 1998). Even though CNNs are mostly used with images, they were also used in earlier neural works that were done on language and sequence processing; it majorly helped by showing the value of learned local feature extraction. Due to this reason CNNs are indirectly also important to this project although it is not central to it as it is not a vision system, but it belongs to a broader AI tradition that is shaped by these deep learning advances.
+Sequential data introduced another type of problem mainly because the model has to capture order and context over time. Recurrent neural networks were designed to solve this type of problem and long short-term memory (LSTM) networks help to improve the ability to retain information across very long sequences (Hochreiter & Schmidhuber, 1997). Sequence models were major steppingstones before transformer-based models became more important and took over. Sequence models are still worth discussing in literature review because they show how much the field progressed from sequence modelling to large language models used today.
+2.2.5 Transformer Architecture
+A very important turning point in AI and NLP research is when transformer architecture were introduced (Vaswani et al., 2017). The transformers use self-attention to model relationships among tokens more flexibly instead of processing sequences strictly one step at a time.it made it easier to capture long range dependencies and to train very large models efficiently on modern hardware.
+The transformer is directly important to this project because modern sentence embedding models, encoders like BERT, and large language models like GPT that are used for text generation all build on this major change in architecture. Devlin, Chang, Lee, and Toutanova (2019) have showed how transformer-based pre-training model can help in producing very powerful language representation, later large autoregressive models demonstrated strong abilities in text completion, code generaion and few short learning. 
+2.2.6 Natural Language Processing
+Natural Language Processing (NLP) is a branch of AI whose major concern is to allow computers to process, interpret, and generate human language. Traditional NLP used to be mostly rule based, but this will only work in smaller settings and once the domain becomes very large the rule-based NLP usually starts struggling and it becomes harder for it to adjust to variations and transfer knowledge across domains. 
+Modern NLP has changed mostly due to transformer-based models and distributed representation. Contextual representations allow a system to treat words and phrases differently depending on their use in a sentence, the same word can mean two different things in different sentences. In the context of this project, NLP is about understanding grammar and linking a user’s request to the structure and meaning of a database schema.
+2.2.7 Large Language Models
+Large language models (LLMs) are transformer-based models trained on very large amount of data so that they can predict and generate text fluently across many tasks. Brown et al. (2020) showed that very large models could perform a wide range of language tasks with little or no task-specific fine-tuning. This has increased interest in using LLMs for question answering, summarization, code generation, and, more recently, text-to-SQL.
+But because LLMs are fluent does not mean they are reliable. LLMs can produce wrong or incomplete text, in this case it may just hallucinate tables, create columns that don’t even exist, incorrect joining of tables, or error specific to a particular sql dialect. Because of this a good system cannot rely on LLM generation alone that is why this project adds other checks and mechanisms to make the results more accurate and reduce hallucination.
+2.3 Relational Databases, SQL, and Natural Language Interfaces
+2.3.1 Relational Model and SQL
+The relational model proposed by Codd (1970) formalized data representation in terms of relations, tuples, and attributes, and it became the foundation of modern relational database management systems. SQL later became the standard language for creating, querying, and managing these databases. This is mainly because users can describe what result they want without specifying all the step required to get it.
+SQL becomes a problem for users because to write good queries, a person must understand schema structure, table relationships, aggregation logic, filtering conditions, grouping, and database-specific syntax. Some experts can ask meaningful questions about data, but they cannot easily convert those questions into correct SQL.
+2.3.2 Early Natural Language Interfaces to Databases
+Early Natural language Interfaces to Databases (NLIDBs) were created to reduce these issues. These systems try to translate user questions into formal database queries through grammars, lexicons, and handcrafted mappings. Androutsopoulos, Ritchie, and Thanisch  (Androutsopoulos, Ritchie, and Thanisch, 1995) provide an important overview of this period and show both the good parts and the limits of these systems. They worked reasonably well in smaller fields but failed in very large domains where language used has more variations or when schemas became more complex.
+Natural language access to databases is very useful, but it requires more than just simple language matching. A very good system must understand the words in a user’s question and also the structure and semantics of the database.
+2.4 Evolution of NL2SQL Research
+2.4.1 Early Neural and Single-Table Systems
+A major change that occurred is when natural language to SQL research shifted from rule-based and handcrafted approaches to data-driven neural approaches instead, Seq2SQL, proposed by Zhong, Xiong, and Socher (Zhong, Xiong, and Socher 2017), was one of the first models in this transition. It showed that reinforcement learning can be used to optimize and improve accuracy in query generation by treating SQL generation like a structured prediction problem, the model proved that neural networks could generate SQL directly from natural language although it was mostly tested in relatively smaller settings.
+SQLNET approached the problem differently by introducing a sketch-based approach to SQL generation and reducing dependence on reinforcement learning (Xu, Liu, and Song,2017).
+TypeSQL also added type information so it can handle rare entities and numerical expressions in users' questions (Yu, Li, Zhang, Zhang, & Jagadish, 2018). All these models helped improve performance, but they were still influenced by datasets that have mostly simpler query structures and limited schema diversity.
+2.4.2 Cross-Domain Text-to-SQL and the Spider Benchmark
+In 2018, the spider benchmark was released. This benchmark contains a very large amount of cross-domain text-to-SQL datasets that includes lots of very complex SQL queries over many unseen database schemas (Yu et al, 2018). Unlike the previous benchmarks spider is harder to beat and it forces the model to generalize on more than just a single database and to cope with joins, nested queries and unfamiliar schema structures. This is a more realistic test of whether a model truly understands both the question and the database.
+Once Spider became widely adopted, model design shifted toward stronger schema-aware architectures. IRNet, for example, emphasized intermediate representations and schema linking for complex cross-domain text-to-SQL (Guo et al., 2019). RAT-SQL pushed this further by introducing relation-aware self-attention so that the model could reason explicitly about schema relationships such as table-column links and foreign-key structure (Wang, Shin, Liu, Polozov, & Richardson, 2020). These models made it increasingly clear that high-quality SQL generation depends on grounding language understanding in schema structure.
+2.4.3 Constrained Decoding and Reliability
+As models became more powerful, researchers also paid greater attention to output validity. One notable example is PICARD, proposed by Scholak, Schucher, and Bahdanau (Scholak, Schucher, and Bahdanau, 2021). PICARD constrains autoregressive decoding by checking partial outputs against a formal parser, reducing the chance that the model generates syntactically invalid SQL. This line of work is especially important for production-oriented systems because users do not benefit from elegant model architecture if the generated query fails at runtime.
+The better and more powerful these models get the more attention researchers pay to the validity of the output. An example is PICARD; PICARD constrains autoregressive decoding by checking partial outputs against a formal parser, reducing the chance that the model generates SQL that has invalid syntax. (Scholak, Schucher, & Bahdanau, 2021). This is important for production-oriented systems because users do not gain anything from elegant model architecture if the generated query fails at runtime.
+
+
+ 
+The emphasis on constrained decoding shows that performance is not just about producing an answer that looks good and possible. It is about producing a query that is structurally valid, semantically appropriate for the schema, and safe to execute.
+2.4.4 Comparative Review of Major NL2SQL Systems
+Table 2.1 summarizes some influential systems and the ideas they contributed to the evolution of NL2SQL research.
+System	Year	Main contribution	Strength	Limitation
+Seq2SQL	2017	Structured SQL generation with reinforcement learning	Showed early neural feasibility	Constrained benchmark setting
+SQLNet	2017	Sketch-based SQL generation without heavy RL reliance	Improved efficiency and stability	Still focused on simpler SQL patterns
+TypeSQL	2018	Type-aware modelling for better entity handling	Better handling of values and schema cues	Limited cross-domain robustness
+Spider	2018	Cross-domain benchmark for complex text-to-SQL	Raised the realism of evaluation	Dataset is a benchmark, not a deployable system
+IRNet	2019	Intermediate representation with schema linking	Added pipeline complexity	Better handling of cross-domain queries
+RAT-SQL	2020	Relation-aware schema encoding and linking	Strong schema-aware performance	Still vulnerable to execution and deployment issues
+PICARD	2021	Constrained decoding for valid SQL generation	Improved syntactic reliability	Does not fully solve semantic mistakes
+Source: Compiled from major NL2SQL studies reviewed in this chapter.
+2.5 Embeddings, Semantic Retrieval, and Vector Search
+2.5.1 Word, Sentence, and Contextual Embeddings
+A key development in modern NLP is the use of embeddings, which represent words, sentences, or documents as dense vectors in a semantic space. Traditional word embeddings helped capture distributional similarity, but later transformer-based methods produced contextual representations that change depending on usage. Sentence-level models such as Sentence-BERT made semantic similarity search more practical by producing sentence embeddings suitable for efficient comparison (Reimers & Gurevych, 2019).This idea is directly useful because tables and columns can be represented as short textual descriptions and embedded into a vector space. A user's question can then be embedded in the same space, making it possible to retrieve schema elements that are semantically related to the question even when the wording is not an exact lexical match.
+2.5.2 Semantic Retrieval and FAISS
+The larger the database schema gets the more important semantic retrieval becomes, you cannot just prompt an LLM with every table and column in the database because it is not efficient and not cost effective it also reduces accuracy because tables that are not relevant will compete with useful information. Semantic retrieval reduces the number of tables before passing to LLM to generate the SQL, this means the system first asks which part of the schema are likely to be more useful in this current situation? After that, it then takes it and continues to generate the SQL.
+Vector indexing tools are mostly used to support efficient similarity search over embeddings, FAISS is one of the best libraries for large-scale similarity search and clustering over dense vectors (Johnson, Douze, & Jégou, 2021). This project uses FAISS because it makes schema retrieval practical at low cost, It is a fast way to locate the most relevant schema descriptions for a question. This helps the language model to focus on the right tables and columns.
+2.6 Reliability, Validation, and SQL Dialect Portability
+Even after the model identifies the correct and relevant schema, the generated sql can still fail for some other reasons; the query might be invalid or written in a dialect that does not match the target database engine. This is because SQL syntax varies slightly across MySQL, PostgreSQL, SQLite, SQL Server, and others. There are differences in functions, row limiting, quoting conventions, and date handling. All of these can cause generated queries to fail in practice.
+The literature points toward a system-level requirement: generation should be followed by validation and, where necessary, dialect normalization. This is one of the reasons this project does not treat language modelling as the whole solution. Instead, it combines generation with explicit checking and controlled execution so that the overall pipeline is more dependable than a plain prompting approach.
+2.7 Limitations of Existing Systems
+The reviewed literature shows that many of the existing research system are designed more for benchmarks instead of end-to-end use and deployment. Secondly, most of these systems depend on carefully prepared dataset that do not work well with messy and real-world schema. Thirdly, large language models can be very hard to rely on when they are not aware of the actual database structure.
+Another limitation is that many existing solutions either assume a fixed database setting or they do not pay enough attention to dialect portability. In practice, organizations use different relational database engines, and a useful system must cope with that variation. Finally, many studies emphasize SQL generation quality but give less attention to operational concerns such as secure execution boundaries, correction loops, and controlled user interaction.
+2.8 Research Gap and Justification 
+From this review, the central research gap becomes clear. The field has made strong progress in text-to-SQL modelling, especially in schema-aware learning and benchmark evaluation, but still there is a gap between high-performing research models and practical, deployable systems. Existing work mostly just treats generation, retrieval, validation, and execution as separate concerns, whereas real-world use requires them to operate together.
+SQLSense is justified by this gap. The project does not claim to invent NL2SQL from scratch; rather, it proposes a practical system that combines semantic schema retrieval, LLM-based generation, SQL validation, dialect normalization, and controlled query execution within a single workflow. That integration is the main contribution of the work. It is also the reason the literature on AI, NLP, embeddings, databases, and schema-aware text-to-SQL all matters to this project.
+2.9 Summary
+In this Chapter a wide-ranging review of the foundations of artificial intelligence, machine learning, deep learning, natural language processing, and large language models was done before narrowing down on specific problems of natural language querying of relational databases. It also showed how research has changed from rule-based interfaces to schema-aware neural systems and then more recently to retrieval assisted and constrained generation approaches. The chapter also reviewed the research gap that led to this project.
+Chapter Three: Methodology
+3.1 Introduction
+This chapter describes the methodology adopted for the design, implementation, and evaluation of An Intelligent System for Converting Natural Language to SQL Queries Using Large Language Models and Semantic Retrieval. it explains the research design, development method, architecture, tools, workflow, validation process, and evaluation procedure used in the study.
+3.2 Research Design
+The study uses an applied research design with an experimental component; it is applied research because it addresses a practical problem which is helping users to query relational databases using natural language. It is experimental because, after developing the system, it is tested on database schemas and query tasks to evaluate how well it performs. This shows that the work involves both system development and practical evaluation.
+
+The research is divided into five stages: problem identification, literature review, system design, implementation, and evaluation. Problem identification made it clear that we need a more practical natural language to SQL interface, The literature review talks about the reason and theory behind selecting schema retrieval, vector search, LLM-based generation and validation as the major techniques in this project. The design and implementation is meant to change this idea to a working prototype, after that evaluation measures how valid generated SQL is, how the system responds to changes and if it was able to be executed successfully.
+3.3 Software Development Method
+This project uses a modular and iterative development approach based on Agile. The project is divided into individual components such as schema extraction, embedding generation, retrieval, SQL generation, validation, and execution can be done in stages before being integrated into the full system.
+The iterative approach was used because each part is highly interdependent on each other, changes in one part affects another part for example change in rerieval affects prompt construction, changes in prompting can affect SQL validity, and changes in validation affect execution behavior. Incremental development makes it easier to isolate problems and improve the system over time.
+3.4 System Architecture
+The project has four main parts: the presentation layer, the application layer, the intelligence layer, and the data layer. The presentation layer is the part the user interacts with. It is a chat-like interface that the user can use to connect to a database, type a question in plain English, see the SQL generated by the system, and view the results returned from the database. The application layer controls how the different parts of the system work together and handles the backend processing. The intelligence layer is where the AI-related tasks happen. This includes creating embeddings, retrieving the most relevant schema information, building prompts, generating SQL, and checking whether the SQL is valid. The data layer contains the actual relational database that we are working with and querying, and the saved vector index is used to retrieve schema information.
+This layered design was chosen because it makes the system easier to manage and improve. Each layer has its own role, so the user interface, backend logic, AI processing, and data storage are clearly separated. This also makes the system more flexible. For example, if there is a need to change the language model later, that can be done without having to redesign the whole system.
+
+
+3.5 Tools and Technologies
+The tools and technologies are majorly Python-based tools. We use Django and Djago REST framework for the backend service layer, SQLAlchemy is used for connecting to different databases and getting information related to database schema. FAISS is used for embeddings and vector retrieval; SQLGlot is used for parsing and correcting the SQL and also for converting and correcting SQL from one dialect to another.  we also use a local or any pluggable LLM e.g. GPT or Anthropic models for SQL generation.
+The frontend is made up of a user interface that supports database selection, natural language input; it also shows the generated SQL, the result of the SQL after it has been executed and error feedback if there is any. This will make the system's performance easier to measure because each stage can be inspected, and nothing is hidden from the user. 
+3.6 Data Sources and Experimental Materials
+The materials used in this project are made up of relational database schemas and some questions in natural language that are designed to test the system. The schemas may include multiple related tables so that we can test relationships like joins, grouping, and aggregation correctly.
+The query generated will be read only to prevent damage to the live database; this will help improve security. We may allow action that will modify the database later, but it will involve permissions and restrictions if we choose to do that.
+3.7 Schema Extraction and Representation
+The first time a user connects to a database, we extract metadata like table names, column names, data types, primary keys, foreign keys, and available indexes. The extracted schema is then changed to a text-based description. An example of the description can be a sentence like: ‘orders table with columns order_id, customer_id, order_date, total_amount’.  
+The purpose of representing the schema as plain text is to bridge the gap between database structure and natural language instead of just exposing raw metadata to the retrieval module. the project converts the schema into semantically interpretable units that can be embedded and matched against user questions. The system was designed like this because of the general principle that semantically meaningful embeddings improve similarity search for retrieval tasks (Reimers & Gurevych, 2019).
+3.8 Embedding and Vector Indexing Procedure
+       The schema description is passed through a sentence embedding model so we can get dense vector representation. These vectors will now be inserted into a FAISS index for similarity search. The index is stored for each database connection so that the schema retrieval will not need to be repeated for each query. When a user inputs a question, the natural language question is embedded in the same vector space as the schema and the top-k most relevant schema is retrieved from the FAISS index (Johnson et al., 2021).	
+These steps narrow down the search space for the language model. Instead of prompting it with the entire schema, the system will only return the most relevant part of the schema to the LLM. These will reduce the chances that the model will hallucinate and invent tables or columns that do not exist.
+3.9 Natural Language to SQL Generation Workflow
+The process of generating SQL is in multiple stages; the user's question is first normalized by doing things like trimming and cleaning extra whitespaces. Also we can normalize some phrases by making some wording more consistent, if necessary. The query embedding is compared to the FAISS index so we can retrieve the most relevant schema items, after this we used the retrieved schema, the target dialect and the user request to create an adaptive prompt, finally the  large language model uses the prompt to generate a very good SQL query.
+This design was chosen because a single simple prompt is not always enough for text to SQL tasks. The prompt tells the model to use only the retrieved schema to produce SQL that matches the type of database selected.
+3.10 SQL Validation and Correction
+Validation is done in two phases. The first phase is how structurally correct the generated SQL is; it is checked for syntax errors, malformed clauses, unsupported constructs or obvious schema mismatches. The second phase checks if the SQL can be executed successfully and if it does any destructive action e.g. dropping a database or its table
+If the query that was generated fails validation, the system will enter a correction loop; any error discovered will be passed back to the model through the prompt so that it can regenerate the query. The loop continues until it gets a valid query, or the system determines that the request cannot be safely resolved; the users can also help with useful context if necessary. 
+3.11 Dialect Normalization and Execution
+Once a query is validated, it will be normalized to the correct database dialect if needed. This step is very important because SQL syntax is different across different engines. The new SQL can then be executed using the database connectivity layer. The result of the query is structured and returned to the user in tables. If the query fails to run because of runtime issues like unsupported function and ambiguous references, the error can be passed back into the correction process. 
+Generation and execution were separated to improve the safety of the system; this makes sure that the system works like a controlled assistant instead of a system that can run unrestricted command to a live database.
+3.12 Evaluation Procedure
+The system is tested  using different natural language questions on different schemas that are supported, the system will retrieve the necessary schema, generate SQL , validate the output and then execute the query, the result will now be compared with the meaning of the original request we can even write the SQL manually and then compare the result of the manual SQL to the result generated by the system.
+To evaluate the system, we first have to connect to the test database and generate the schema index, after that we submit questions in natural language, then we collect the system generated SQL validation result, execution result and response time for each of the query. We compare the generated output with the expected user intention and note common failure modes like wrong joins, incorrect aggregation, or when schema is hallucinated.lastly, we summarize the result of all the test queries.
+
+3.13 Evaluation Metrics
+The major metrics used in the study are summarized in Table 3.1.
+Metric	Meaning	Reason for use
+SQL validity	Whether the generated SQL is syntactically acceptable	Shows whether output can be parsed safely
+Execution success rate	Percentage of queries that run without error	Measures practical usability
+Schema coverage accuracy	Whether correct tables and columns were selected	Tests retrieval and schema awareness
+Response time	Time from user request to final result	Assesses system efficiency
+Output usefulness	Whether returned data matches user intent	Captures user-oriented effectiveness
+3.14 Reliability, Security, and Ethical Considerations
+The system is restricted to read-only for security and safety reason because it can access organizational data, some validation rules must be put in place to block unsafe statements; the database's credentials are also encrypted and handled through controlled connection settings.
+The project does not assume that large language models can replace careful database design or professional judgment. Instead, the system is positioned as a support tool that can improve accessibility while still requiring validation, oversight, and responsible use.
+3.15 Summary
+In this chapter, the methodology used to develop the proposed system has been discussed, the discussion covers applied and experimental research design, the iterative software development approach used, the system architecture, the schema extraction and vector indexing process, the multi-stage SQL generation workflow, the validation and correction loop, and the evaluation metrics that was used to assess performance. The methodology shows the main argument made by this project: a practical system that converts natural language to SQL by combining language generation with retrieval, validation, and controlled execution. 
+References
+Androutsopoulos, I., Ritchie, G. D., & Thanisch, P. (1995). Natural language interfaces to databases—An introduction. Natural Language Engineering, 1(1), 29-81. doi:10.1017/S135132490000005X
+Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., Neelakantan, A., Shyam, P., Sastry, G., Askell, A., Agarwal, S., Herbert-Voss, A., Krueger, G., Henighan, T., Child, R., Ramesh, A., Ziegler, D. M., Wu, J., Winter, C., Hesse, C., Chen, M., Sigler, E., Litwin, M., Gray, S., Chess, B., Clark, J., Berner, C., McCandlish, S., Radford, A., Sutskever, I., & Amodei, D. (2020). Language models are few-shot learners. In H. Larochelle, M. Ranzato, R. Hadsell, M. Balcan, & H. Lin (Eds.), Advances in neural information processing systems (Vol. 33, pp. 1877-1901). Curran Associates, Inc.
+Codd, E. F. (1970). A relational model of data for large shared data banks. Communications of the ACM, 13(6), 377-387. doi:10.1145/362384.362685
+Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. In Proceedings of the 2019 conference of the North American chapter of the Association for Computational Linguistics: Human language technologies (Vol. 1, pp. 4171-4186).
+Goodfellow, I., Bengio, Y., & Courville, A. (2016). Deep learning. Cambridge, MA: MIT Press.
+Guo, J., Zhan, Z., Gao, Y., Xiao, Y., Lou, J.-G., Liu, T., & Zhang, D. (2019). Towards complex text-to-SQL in cross-domain database with intermediate representation. In Proceedings of the 57th annual meeting of the Association for Computational Linguistics (pp. 4524-4535).
+Hochreiter, S., & Schmidhuber, J. (1997). Long short-term memory. Neural Computation, 9(8), 1735-1780. doi:10.1162/neco.1997.9.8.1735
+Johnson, J., Douze, M., & Jégou, H. (2021). Billion-scale similarity search with GPUs. IEEE Transactions on Big Data, 7(3), 535-547. doi:10.1109/TBDATA.2019.2921572
+LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. Nature, 521, 436-444. doi:10.1038/nature14539
+LeCun, Y., Bottou, L., Bengio, Y., & Haffner, P. (1998). Gradient-based learning applied to document recognition. Proceedings of the IEEE, 86(11), 2278-2324. doi:10.1109/5.726791
+Mitchell, T. M. (1997). Machine learning. New York, NY: McGraw-Hill.
+Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. In Proceedings of the 2019 conference on empirical methods in natural language processing and the 9th international joint conference on natural language processing (pp. 3982-3992).
+Russell, S. J., & Norvig, P. (2010). Artificial intelligence: A modern approach (3rd ed.). Upper Saddle River, NJ: Pearson.
+Scholak, T., Schucher, N., & Bahdanau, D. (2021). PICARD: Parsing incrementally for constrained auto-regressive decoding from language models. In Proceedings of the 2021 conference on empirical methods in natural language processing (pp. 9895-9901).
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., & Polosukhin, I. (2017). Attention is all you need. In I. Guyon, U. V. Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan, & R. Garnett (Eds.), Advances in neural information processing systems (Vol. 30).
+Wang, B., Shin, R., Liu, X., Polozov, O., & Richardson, M. (2020). RAT-SQL: Relation-aware schema encoding and linking for text-to-SQL parsers. In Proceedings of the 58th annual meeting of the Association for Computational Linguistics (pp. 7567-7581).
+Xu, X., Liu, C., & Song, D. (2017). SQLNet: Generating structured queries from natural language without reinforcement learning. arXiv preprint arXiv:1711.04436.
+Yu, T., Li, Z., Zhang, Z., Zhang, R., & Jagadish, H. V. (2018). TypeSQL: Knowledge-based type-aware neural text-to-SQL generation. In Proceedings of the 2018 conference of the North American chapter of the Association for Computational Linguistics: Human language technologies (Vol. 1, pp. 588-594).
+Yu, T., Zhang, R., Yang, K., Yasunaga, M., Wang, D., Li, Z., Ma, J., Li, I., Yao, Q., Roman, S., Zhang, Z., & Radev, D. (2018). Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL task. In Proceedings of the 2018 conference on empirical methods in natural language processing (pp. 3911-3921).
+Zhong, V., Xiong, C., & Socher, R. (2017). Seq2SQL: Generating structured queries from natural language using reinforcement learning. arXiv preprint arXiv:1709.00103.
